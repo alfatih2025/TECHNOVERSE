@@ -4,7 +4,9 @@ Fondasi platform belajar teknik interaktif: elektronik, IoT, pemrograman mikroko
 
 ## Status
 
-Phase 1: fondasi aplikasi, navigasi, halaman beranda, dan responsivitas awal. Simulator elektronik, materi terstruktur, robotika 3D, akun, serta sinkronisasi belum diimplementasikan.
+Fondasi Phase 1 sudah dilengkapi implementasi awal untuk Virtual Electronics Lab (Phase 4), 3D Robotics Laboratory (Phase 6), dan Robotics Simulation (Phase 7). Learning Center (Phase 2), Component Library (Phase 3), Programming Lab (Phase 5), dan sistem akun/cloud (Phase 8) masih berupa placeholder atau belum tersedia.
+
+Lab elektronik memakai katalog edukatif internal sementara karena Component Library Phase 3 belum ada. Editor mendukung komponen dan koneksi langsung, validasi dasar, demo digital D2/LED, undo/redo, serta penyimpanan lokal; pemetaan hole breadboard ke electrical net dan solver analog belum tersedia. Robot 3D memakai geometri prosedural dan data assembly versi 1. Simulator adalah model kinematika edukatif deterministik, bukan simulasi fisika. Adapter instruksi robot bertipe tersedia, tetapi belum terhubung ke runner Phase 5.
 
 ## Menjalankan aplikasi
 
@@ -22,6 +24,14 @@ npm run build
 npm run preview
 ```
 
+Konfigurasi Vercel memakai build `npm run build`, output `dist`, dan rewrite SPA agar refresh pada route client-side membuka `index.html`. Tidak ada environment variable yang diperlukan oleh fitur lokal yang tersedia saat ini.
+
+Menjalankan tes domain:
+
+```sh
+npm test
+```
+
 Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native binary. Jika build langsung gagal, salin folder proyek (tanpa `node_modules`) ke penyimpanan internal Termux, jalankan `npm install` di sana, lalu jalankan skrip yang sama. Jangan salin `node_modules` antar perangkat.
 
 ## Struktur awal
@@ -29,6 +39,9 @@ Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native b
 - `src/components/` — shell dan komponen bersama.
 - `src/navigation/` — definisi item navigasi.
 - `src/pages/` — halaman beranda dan route bagian produk.
+- `src/features/electronics-lab/` — model rangkaian, validasi, demo digital terbatas, dan editor SVG.
+- `src/features/robotics-lab/` — kontrak assembly, katalog model prosedural, dan editor 3D.
+- `src/features/robotics-simulation/` — engine kinematika deterministik, adapter typed, dan panel telemetry.
 - `src/styles/` — token desain dan gaya global responsif.
 - `src/App.tsx` — pemetaan route aplikasi.
 
@@ -42,9 +55,8 @@ Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native b
 
 ## Rencana tahap berikutnya
 
-1. Learning Center dengan materi dasar dan progres lokal.
-2. Component Library dengan metadata terverifikasi dan tautan datasheet.
-3. Circuit workspace dan model koneksi yang bisa divalidasi.
-4. Programming Lab dengan adapter eksekusi terbatas.
-5. Robotics Lab dan simulasi gerak terpisah dari rendering.
-6. Proyek lokal, lalu opsi Supabase setelah konfigurasi tersedia.
+1. Bangun Phase 2/3 agar materi dan metadata komponen yang terverifikasi menjadi sumber kanonik.
+2. Lengkapi model topology breadboard Phase 4 dan sambungkan katalog Phase 3.
+3. Bangun Phase 5 dan integrasikan hanya instruksi program yang didukung dengan adapter robot.
+4. Lanjutkan Phase 8 setelah kebijakan backend, auth, dan penyimpanan aman disiapkan.
+5. Ikuti checklist rilis dan catatan batasan pada `RELEASE_CHECKLIST.md`.
