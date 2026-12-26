@@ -48,7 +48,7 @@ const blockDefinitions: Record<string, BlockDefinition> = {
       this.setPreviousStatement(true);
       this.setNextStatement(true);
       this.setColour('#43845f');
-      this.setTooltip('Hardware belum aktif karena simulator Phase 4 belum tersedia.');
+      this.setTooltip('Kontrol hardware belum terhubung ke simulator Phase 4.');
     },
   },
   tv_repeat: {

@@ -23,7 +23,7 @@ export function ProgrammingLabPage() {
   const [paused,setPaused]=useState(false);
   const [pausedEvents,setPausedEvents]=useState<SerialEvent[]|null>(null);
   const [filter,setFilter]=useState<'all'|'log'|'warning'|'error'>('all');
-  const [message,setMessage]=useState('Blok Serial Print dan Delay dapat dijalankan secara terbatas. Operasi hardware menunggu simulator Phase 4.');
+  const [message,setMessage]=useState('Blok Serial Print dan Delay dapat dijalankan secara terbatas. Operasi hardware belum terhubung ke simulator Phase 4.');
   const controllerRef=useRef<AbortController|null>(null);
   const monitorBottomRef=useRef<HTMLDivElement>(null);
 
@@ -75,7 +75,7 @@ export function ProgrammingLabPage() {
   };
   const chooseExample=(value:'serial'|'blink')=>{
     setExample(value);setWorkspace({});setSelectedSnippet('');setResetKey(key=>key+1);
-    setMessage(value==='blink'?'Contoh LED blink dipetakan ke blok hardware; eksekusi dinonaktifkan sampai simulator Phase 4 tersedia.':'Contoh serial dapat dijalankan melalui adapter terbatas.');
+    setMessage(value==='blink'?'Contoh LED blink dipetakan ke blok hardware; eksekusinya belum terhubung ke simulator Phase 4.':'Contoh serial dapat dijalankan melalui adapter terbatas.');
   };
 
   return <div className="programming-page">
@@ -83,14 +83,14 @@ export function ProgrammingLabPage() {
     <section className="programming-workspace">
       <div className="programming-toolbar">
         <div className="program-mode-tabs" role="group" aria-label="Mode editor"><button type="button" aria-pressed={mode==='blocks'} onClick={()=>setMode('blocks')}>Blocks</button><button type="button" aria-pressed={mode==='code'} onClick={()=>setMode('code')}>Code</button></div>
-        <label>Contoh<select value={example} onChange={e=>chooseExample(e.target.value as 'serial'|'blink')}><option value="serial">Serial greeting</option><option value="blink">LED blink (hardware pending)</option></select></label>
+        <label>Contoh<select value={example} onChange={e=>chooseExample(e.target.value as 'serial'|'blink')}><option value="serial">Serial greeting</option><option value="blink">LED blink (integrasi pending)</option></select></label>
         <label>Buka snippet<select value={selectedSnippet} onChange={e=>openSnippet(e.target.value)}><option value="">Pilih snippet tersimpan</option>{snippetList.map(snippet=><option value={snippet.id} key={snippet.id}>{snippet.name}</option>)}</select></label>
         <div className="program-toolbar-actions"><button type="button" onClick={saveCurrent} title="Simpan snippet lokal"><Save size={15}/> Simpan</button><button type="button" onClick={resetEditor} title="Reset editor"><RotateCcw size={15}/></button></div>
       </div>
       {mode==='blocks'?<Suspense fallback={<div className="blockly-editor-host editor-loading">Memuat workspace blok…</div>}><BlocklyEditor key={resetKey} resetKey={resetKey} example={example} savedWorkspace={Object.keys(workspace).length?workspace:undefined} onChange={onWorkspaceChange}/></Suspense>:<div className="code-editor-wrap"><Suspense fallback={<div className="editor-loading">Memuat editor kode…</div>}><MonacoEditor height="440px" language="cpp" theme="vs-dark" value={source} onChange={value=>setSource(value??'')} options={{minimap:{enabled:false},fontSize:14,wordWrap:'on',scrollBeyondLastLine:false,automaticLayout:true,readOnly:false,ariaLabel:'Editor C++ edukatif'}}/></Suspense></div>}
       <div className="generated-code"><div><span>{mode==='blocks'?'KODE YANG DIHASILKAN':'CONTOH C++ · TIDAK DIJALANKAN'}</span><button type="button" onClick={()=>navigator.clipboard.writeText(source).then(()=>setMessage('Source disalin.')).catch(()=>setMessage('Clipboard tidak dapat diakses.'))}><Copy size={14}/> Salin</button></div><pre><code>{source||'Tambahkan blok untuk menghasilkan contoh kode.'}</code></pre></div>
     </section>
-    <div className="lab-run-row"><div className="hardware-context"><TriangleAlert size={16}/><span>Simulator hardware Phase 4 belum ada. Digital/analog read/write, sensor, motor, dan servo tidak dieksekusi.</span></div><div><button type="button" className="button button-primary" onClick={runBlocks} disabled={running||mode!=='blocks'}><Play size={15}/> {running?'Berjalan…':'Jalankan blok'}</button><button type="button" className="button button-outline" onClick={()=>controllerRef.current?.abort()} disabled={!running}><Square size={14}/> Stop</button></div></div>
+    <div className="lab-run-row"><div className="hardware-context"><TriangleAlert size={16}/><span>Simulator Phase 4 tersedia, tetapi belum terhubung ke runner ini. Operasi pin, sensor, motor, dan servo tidak dieksekusi.</span></div><div><button type="button" className="button button-primary" onClick={runBlocks} disabled={running||mode!=='blocks'}><Play size={15}/> {running?'Berjalan…':'Jalankan blok'}</button><button type="button" className="button button-outline" onClick={()=>controllerRef.current?.abort()} disabled={!running}><Square size={14}/> Stop</button></div></div>
     <p className="run-message" role="status">{message}</p>
     <section className="serial-monitor"><header><div><Terminal size={16}/><strong>Virtual Serial Monitor</strong><span>{serialCount}/200 events</span></div><div><label>Filter<select value={filter} onChange={e=>setFilter(e.target.value as typeof filter)}><option value="all">Semua</option><option value="log">Log</option><option value="warning">Warning</option><option value="error">Error</option></select></label><label className="auto-scroll"><input type="checkbox" checked={paused} onChange={e=>{const next=e.target.checked;setPaused(next);setPausedEvents(next?serialEvents:null);}}/> Pause view</label><button type="button" onClick={()=>{setSerialEvents([]);setPausedEvents(paused?[]:null);}}>Clear</button></div></header><div className="serial-output" aria-live="polite" aria-label="Output serial">{visibleEvents.length?visibleEvents.map(event=><div className={`serial-event serial-${event.severity}`} key={event.id}><time>{new Date(event.timestamp).toLocaleTimeString()}</time><span>{event.severity.toUpperCase()}</span><code>{event.message}</code></div>):<p>Belum ada output. Jalankan contoh Serial greeting dalam Blocks mode untuk menghasilkan output dari program.</p>}<div ref={monitorBottomRef}/></div></section>
     <p className="programming-safety">Hanya program blok terbatas yang ditafsirkan oleh allow-list. Tidak ada eval, Function constructor, C++ compiler, atau pengiriman kode ke layanan eksternal.</p>

@@ -43,7 +43,7 @@ export function validateProgram(program: EducationalProgram, limits = defaultExe
         throw new UnsupportedProgramError(`Blok "${instruction.blockType}" belum didukung oleh adapter.`);
       }
       if (instruction.type === 'digital-write') {
-        throw new UnsupportedProgramError('Digital Write belum dapat mengendalikan pin: simulator Phase 4 belum tersedia.');
+        throw new UnsupportedProgramError('Digital Write belum terhubung ke simulator Phase 4.');
       }
       if(instruction.type==='serial-print-variable'&&!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(instruction.name)){
         throw new ProgramLimitError('Nama variabel serial tidak valid.');

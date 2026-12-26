@@ -4,7 +4,11 @@ Fondasi platform belajar teknik interaktif: elektronik, IoT, pemrograman mikroko
 
 ## Status
 
-Phase 1–3 menyediakan fondasi aplikasi, Learning Center, dan Component Library. Programming Lab (Phase 5) mendukung blok terbatas dan contoh C++, tetapi operasi perangkat menunggu simulator Phase 4. Akun, proyek, dan sinkronisasi Phase 8 opsional memakai Supabase; tanpa konfigurasi, aplikasi tetap berjalan lokal.
+Phase 1–8 menyediakan fondasi aplikasi, Learning Center, Component Library, Virtual Electronics Lab, Programming Lab, Robotics Laboratory, Robotics Simulation, dan akun/proyek cloud opsional.
+
+Lab elektronik memakai katalog edukatif internal sementara. Editor mendukung komponen dan koneksi langsung, validasi dasar, demo digital D2/LED, undo/redo, serta penyimpanan lokal; pemetaan hole breadboard ke electrical net dan solver analog belum tersedia. Robot 3D memakai geometri prosedural dan data assembly versi 1. Simulator robot adalah model kinematika edukatif deterministik, bukan simulasi fisika.
+
+Programming Lab menyediakan blok terbatas dan contoh C++; source C++ bebas tidak dieksekusi. Blok output serial, variabel, kondisi, repeat, dan delay berjalan melalui allow-list; GPIO belum terhubung ke simulator Phase 4. Akun, proyek, dan sinkronisasi progres Phase 8 memakai Supabase secara opsional; tanpa konfigurasi, aplikasi tetap berjalan lokal.
 
 ## Menjalankan aplikasi
 
@@ -44,7 +48,7 @@ Migrasi Phase 8 berada di `supabase/migrations/202612260001_phase8_user_cloud.sq
 
 ### Programming Lab
 
-Buka `/programming-lab`. Blocks mode hanya menjalankan instruction yang di-allow-list: Serial Print, Serial variable, Delay, assignment angka, kondisi angka, dan repeat terbatas. Digital Write, sensor, analog read, motor, dan servo ditolak karena Phase 4 belum menyediakan simulator. Code mode memakai Monaco untuk membaca/mengedit contoh Arduino C++; teks C++ tidak pernah dikompilasi atau dijalankan.
+Buka `/programming-lab`. Blocks mode hanya menjalankan instruction yang di-allow-list: Serial Print, Serial variable, Delay, assignment angka, kondisi angka, dan repeat terbatas. Digital Write, sensor, analog read, motor, dan servo belum terhubung dengan simulator Phase 4. Code mode memakai Monaco untuk membaca/mengedit contoh Arduino C++; teks C++ tidak pernah dikompilasi atau dijalankan.
 
 Snippet disimpan pada penyimpanan lokal versi `technoverse.programming.snippets.v1` dan juga muncul sebagai proyek lokal. Project JSON dibatasi hingga 1 MB dan menolak key/credential yang tampak sensitif; ini bukan pengganti kontrol keamanan untuk data yang dimasukkan pengguna.
 
@@ -52,7 +56,15 @@ Snippet disimpan pada penyimpanan lokal versi `technoverse.programming.snippets.
 
 `/projects` menyediakan CRUD proyek code melalui penyimpanan lokal, lalu CRUD cloud setelah login. Import lokal ke cloud hanya berjalan setelah konfirmasi; sumber lokal tetap disimpan. Update cloud memakai pemeriksaan `updated_at` dan menolak konflik, dengan opsi simpan salinan lokal. Progress Learning Center tetap lokal sampai pengguna menekan “Gabungkan progres lokal ke cloud”; setelah itu sinkronisasi progress berikutnya diaktifkan untuk akun tersebut.
 
-Belum tersedia simulator Phase 4, skema proyek circuit/robot, backend terpercaya untuk memverifikasi capaian belajar, atau kredensial project Supabase untuk menguji end-to-end. Karena itu, efek GPIO belum disimulasikan dan progres/achievement cloud berasal dari klaim progress akun sendiri, bukan bukti eksekusi hardware.
+Integrasi Programming Lab dengan simulator Phase 4, skema proyek circuit/robot, backend terpercaya untuk memverifikasi capaian belajar, dan konfigurasi Supabase deployment masih belum tersedia. Karena itu, efek GPIO belum dieksekusi dari Programming Lab dan progres/achievement cloud berasal dari klaim progress akun sendiri, bukan bukti eksekusi hardware.
+
+Konfigurasi Vercel memakai build `npm run build`, output `dist`, dan rewrite SPA agar refresh pada route client-side membuka `index.html`. Tidak ada environment variable yang diperlukan oleh fitur lokal yang tersedia saat ini.
+
+Menjalankan tes domain:
+
+```sh
+npm test
+```
 
 Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native binary. Jika build langsung gagal, salin folder proyek (tanpa `node_modules`) ke penyimpanan internal Termux, jalankan `npm install` di sana, lalu jalankan skrip yang sama. Jangan salin `node_modules` antar perangkat.
 
@@ -61,6 +73,9 @@ Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native b
 - `src/components/` — shell dan komponen bersama.
 - `src/navigation/` — definisi item navigasi.
 - `src/pages/` — halaman beranda dan route bagian produk.
+- `src/features/electronics-lab/` — model rangkaian, validasi, demo digital terbatas, dan editor SVG.
+- `src/features/robotics-lab/` — kontrak assembly, katalog model prosedural, dan editor 3D.
+- `src/features/robotics-simulation/` — engine kinematika deterministik, adapter typed, dan panel telemetry.
 - `src/styles/` — token desain dan gaya global responsif.
 - `src/App.tsx` — pemetaan route aplikasi.
 
@@ -74,9 +89,7 @@ Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native b
 
 ## Rencana tahap berikutnya
 
-1. Learning Center dengan materi dasar dan progres lokal.
-2. Component Library dengan metadata terverifikasi dan tautan datasheet.
-3. Circuit workspace dan model koneksi yang bisa divalidasi.
-4. Programming Lab dengan adapter eksekusi terbatas.
-5. Robotics Lab dan simulasi gerak terpisah dari rendering.
-6. Proyek lokal, lalu opsi Supabase setelah konfigurasi tersedia.
+1. Sambungkan katalog Component Library ke model topology breadboard Phase 4.
+2. Integrasikan adapter Programming Lab dengan simulator hardware dan robotics hanya untuk instruction yang tervalidasi.
+3. Uji Auth dan kebijakan RLS Phase 8 pada project Supabase deployment.
+4. Ikuti checklist rilis dan catatan batasan pada `RELEASE_CHECKLIST.md`.

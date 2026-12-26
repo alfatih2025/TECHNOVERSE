@@ -26,8 +26,8 @@ test('generates readable educational C++ from the same instruction representatio
   assert.equal(adapter.generateEducationalCode([{type:'serial-print',message:'hello'},{type:'delay',milliseconds:50}]),'Serial.println(\"hello\");\ndelay(50);');
 });
 
-test('rejects hardware calls until a simulator endpoint exists',()=>{
-  assert.throws(()=>adapter.validateProgram({schemaVersion:1,instructions:[{type:'digital-write',pin:13,value:'HIGH'}]}),/simulator Phase 4 belum tersedia/);
+test('rejects hardware calls until the adapter is connected to the simulator',()=>{
+  assert.throws(()=>adapter.validateProgram({schemaVersion:1,instructions:[{type:'digital-write',pin:13,value:'HIGH'}]}),/belum terhubung ke simulator Phase 4/);
 });
 
 test('rejects unsupported blocks instead of silently ignoring them',()=>{
