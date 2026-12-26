@@ -25,20 +25,20 @@ function World({ parts, selectedId, select }: { parts: RobotAssemblyPart[]; sele
     {parts.filter((child) => child.parentId === part.instanceId).map(renderPart)}
   </PartMesh>;
   return <>
-    <color attach="background" args={['#0b1320']} />
+    <color attach="background" args={['#edf3f8']} />
     <ambientLight intensity={1.5} />
     <directionalLight position={[2, 4, 3]} intensity={2} />
     <group rotation={[0, 0, 0]}>
       {parts.filter((part) => part.parentId === null).map(renderPart)}
     </group>
-    <gridHelper args={[0.6, 12, '#477080', '#1b3543']} position={[0, -0.001, 0]} />
+    <gridHelper args={[0.6, 12, '#8fa9bc', '#d3dee7']} position={[0, -0.001, 0]} />
     <axesHelper args={[0.16]} />
     <OrbitControls makeDefault enableDamping={false} minDistance={0.22} maxDistance={1.8} target={[0, 0.035, 0]} />
   </>;
 }
 
 export function RoboticsScene({ parts, selectedId, select }: { parts: RobotAssemblyPart[]; selectedId: string | null; select: (id: string) => void }) {
-  return <Canvas dpr={[1, 1.5]} camera={{ position: [0.45, 0.34, 0.48], fov: 42 }} gl={{ powerPreference: 'low-power', antialias: true }} aria-label="3D viewport untuk merakit robot">
+  return <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0.45, 0.34, 0.48], fov: 42 }} gl={{ powerPreference: 'low-power', antialias: true }} aria-label="3D viewport untuk merakit robot">
     <Suspense fallback={null}><World parts={parts} selectedId={selectedId} select={select} /></Suspense>
   </Canvas>;
 }

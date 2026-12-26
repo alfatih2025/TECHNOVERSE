@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useMemo, useRef, useState, type ChangeEvent, type ErrorInfo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Box, Download, FileUp, RotateCcw, Save, Trash2, Copy, Plus, Move3D, Rotate3D, Grid3X3, CircleHelp } from 'lucide-react';
+import { Download, FileUp, RotateCcw, Save, Trash2, Copy, Plus, Move3D, Rotate3D, Grid3X3, CircleHelp, Search, Cuboid, ChevronRight } from 'lucide-react';
 import type { RobotAssemblyDocument, RobotAssemblyPart, Vec3 } from './model';
 import { CATALOG, createStarterAssembly, exportRobotSimulationConfig, validateAssembly } from './model';
 import './robotics-lab.css';
@@ -33,6 +33,7 @@ export function RoboticsLab() {
   const [snap, setSnap] = useState(true);
   const [message, setMessage] = useState('Model awal siap diedit.');
   const [showExport, setShowExport] = useState(false);
+  const [search, setSearch] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
   const selected = document.parts.find((item) => item.instanceId === selectedId) ?? null;
   const selectedCatalog = selected ? CATALOG.find((item) => item.id === selected.componentId) : null;
@@ -115,22 +116,34 @@ export function RoboticsLab() {
   };
   const resetCameraMessage = () => setMessage('Kamera bisa diputar dengan drag dan di-zoom dengan pinch atau scroll.');
 
-  const categories = [...new Set(CATALOG.map((item) => item.category))];
+  const visibleComponents = CATALOG.filter((item) => `${item.name} ${item.category} ${item.nominalNote}`.toLowerCase().includes(search.toLowerCase()));
+  const categories = [...new Set(visibleComponents.map((item) => item.category))];
   return <section className="robotics-lab" aria-labelledby="robotics-title">
     <header className="rl-header">
-      <div><span className="rl-eyebrow">DESIGN WORKSPACE · PHASE 06</span><h1 id="robotics-title">3D Robotics Laboratory</h1><p>Rakit robot edukatif dan siapkan data assembly untuk simulasi.</p></div>
-      <div className="rl-actions"><Link className="rl-sim-link" to="/robotics-simulation" state={{ config: simConfig }}>Buka simulasi</Link><button type="button" onClick={save}><Save size={16}/>Simpan lokal</button><button type="button" onClick={download}><Download size={16}/>Ekspor desain</button><button type="button" onClick={() => importRef.current?.click()}><FileUp size={16}/>Muat file</button><input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importFile} aria-label="Pilih file assembly robot" /></div>
+      <div className="rl-heading-block">
+        <div className="rl-product-mark"><span><Cuboid size={18}/></span><div><strong>TECHNOVERSE</strong><small>ROBOT STUDIO <i/> WORKSPACE</small></div></div>
+        <div className="rl-title-group"><h1 id="robotics-title">3D Robot Designer</h1><p>Rakit, atur, lalu uji assembly edukatifmu.</p></div>
+        <label className="rl-design-name"><span>DESAIN</span><input value={document.name} maxLength={64} aria-label="Nama desain robot" onChange={(event) => setDocument((current) => ({ ...current, name: event.target.value, updatedAt: stamp() }))}/><ChevronRight size={14}/></label>
+      </div>
+      <div className="rl-actions">
+        <Link className="rl-sim-link" to="/robotics-simulation" state={{ config: simConfig }}><Move3D size={15}/> Simulasi</Link>
+        <button className="rl-save-action" type="button" onClick={save}><Save size={15}/>Simpan</button>
+        <button type="button" onClick={download}><Download size={15}/>Ekspor</button>
+        <button type="button" onClick={() => importRef.current?.click()}><FileUp size={15}/>Buka</button>
+        <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importFile} aria-label="Pilih file assembly robot" />
+      </div>
     </header>
-    <div className="rl-namebar"><label>Nama desain <input value={document.name} maxLength={64} onChange={(event) => setDocument((current) => ({ ...current, name: event.target.value, updatedAt: stamp() }))}/></label><label>Jenis drive <select value={document.driveType} onChange={(event) => setDocument((current) => ({ ...current, driveType: event.target.value as RobotAssemblyDocument['driveType'], updatedAt: stamp() }))}><option value="differential-2wd">2WD differential</option><option value="skid-steer-4wd">4WD / skid-steer</option><option value="none">Tanpa drive</option></select></label><button type="button" className="rl-help" onClick={resetCameraMessage}><CircleHelp size={15}/> Kontrol viewport</button></div>
     <div className="rl-workspace">
       <aside className="rl-panel rl-palette" aria-label="Katalog komponen">
-        <div className="rl-panel-heading"><div><span>KATALOG</span><h2>Komponen</h2></div><Box size={17}/></div>
-        {categories.map((category) => <div className="rl-category" key={category}><h3>{category}</h3>{CATALOG.filter((item) => item.category === category).map((item) => <button className="rl-catalog-item" key={item.id} type="button" onClick={() => addComponent(item.id)}><span className="rl-color-chip" style={{ background: item.color }}/><span>{item.name}<small>{item.nominalNote}</small></span><Plus size={15}/></button>)}</div>)}
+        <div className="rl-panel-heading"><div><span>PART LIBRARY</span><h2>Komponen</h2></div><span className="rl-library-count">{visibleComponents.length} parts</span></div>
+        <label className="rl-search"><Search size={15}/><span className="sr-only">Cari komponen robot</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari komponen..."/><kbd>/</kbd></label>
+        <p className="rl-library-hint">Pilih bagian untuk menambahkannya ke workplane.</p>
+        {categories.length ? categories.map((category) => <div className="rl-category" key={category}><h3>{category}</h3>{visibleComponents.filter((item) => item.category === category).map((item) => <button className="rl-catalog-item" key={item.id} type="button" onClick={() => addComponent(item.id)}><span className="rl-color-chip" style={{ background: item.color }}/><span>{item.name}<small>{item.nominalNote}</small></span><span className="rl-add-part"><Plus size={14}/></span></button>)}</div>) : <p className="rl-empty-search">Tidak ada komponen yang cocok. Coba kata lain.</p>}
       </aside>
       <div className="rl-center">
-        <div className="rl-toolbar" role="toolbar" aria-label="Alat assembly"><span className="rl-tool-active"><Move3D size={15}/> Pilih / pindah</span><button type="button" aria-pressed={snap} onClick={() => setSnap((value) => !value)}><Grid3X3 size={15}/> Snap {snap ? '5 mm' : 'mati'}</button><button type="button" onClick={() => selected && rotateSelected(1)} disabled={!selected}><Rotate3D size={15}/> Putar 15°</button><button type="button" onClick={duplicateSelected} disabled={!selected}><Copy size={15}/> Duplikat</button><button type="button" onClick={removeSelected} disabled={!selected || selected.instanceId === document.rootPartId}><Trash2 size={15}/> Hapus</button></div>
-        <div className="rl-viewport"><SceneBoundary><Suspense fallback={<div className="rl-scene-loading">Menyiapkan viewport 3D…</div>}><RoboticsScene parts={document.parts} selectedId={selectedId} select={setSelectedId}/></Suspense></SceneBoundary><div className="rl-axis-label">Y · atas &nbsp; Z · depan</div></div>
-        <div className="rl-status" role="status"><i/> {message}</div>
+        <div className="rl-toolbar" role="toolbar" aria-label="Alat assembly"><div className="rl-toolbar-group"><span className="rl-tool-active"><Move3D size={15}/> Pilih</span><button type="button" aria-pressed={snap} onClick={() => setSnap((value) => !value)}><Grid3X3 size={15}/> Snap {snap ? '5 mm' : 'mati'}</button><button type="button" onClick={() => selected && rotateSelected(1)} disabled={!selected}><Rotate3D size={15}/> Putar</button><button type="button" onClick={duplicateSelected} disabled={!selected}><Copy size={15}/> Duplikat</button><button type="button" onClick={removeSelected} disabled={!selected || selected.instanceId === document.rootPartId}><Trash2 size={15}/> Hapus</button></div><span className="rl-toolbar-divider"/><label className="rl-drive-select">DRIVE<select value={document.driveType} aria-label="Jenis drivetrain" onChange={(event) => setDocument((current) => ({ ...current, driveType: event.target.value as RobotAssemblyDocument['driveType'], updatedAt: stamp() }))}><option value="differential-2wd">2WD</option><option value="skid-steer-4wd">4WD skid-steer</option><option value="none">Tanpa drive</option></select></label><button className="rl-view-help" type="button" onClick={resetCameraMessage} aria-label="Kontrol kamera"><CircleHelp size={16}/></button></div>
+        <div className="rl-viewport"><SceneBoundary><Suspense fallback={<div className="rl-scene-loading">Menyiapkan workplane 3D…</div>}><RoboticsScene parts={document.parts} selectedId={selectedId} select={setSelectedId}/></Suspense></SceneBoundary><div className="rl-stage-label"><span className="rl-stage-live"/> WORKPLANE <i/> {document.parts.length} PARTS</div><div className="rl-axis-label">Y ↑ &nbsp; · &nbsp; Z →</div></div>
+        <div className="rl-status" role="status"><i/> <span>{message}</span><small>SI UNITS · {document.parts.length}/100</small></div>
         <div className="rl-bottom-panels">
           <section className="rl-subpanel"><div className="rl-subheading"><div><span>HIERARCHY</span><h2>Assembly</h2></div><span className="rl-count">{document.parts.length} parts</span></div><ul className="rl-tree">{document.parts.map((part) => { const catalog = CATALOG.find((item) => item.id === part.componentId)!; return <li key={part.instanceId} className={part.parentId ? 'rl-child' : ''}><button type="button" aria-current={selectedId === part.instanceId ? 'true' : undefined} onClick={() => setSelectedId(part.instanceId)}><span className="rl-tree-dot" style={{ background: catalog.color }}/><span>{catalog.name}</span>{part.instanceId === document.rootPartId && <small>ROOT</small>}</button></li>; })}</ul></section>
           <section className="rl-subpanel"><div className="rl-subheading"><div><span>PHASE 7 INPUT</span><h2>Robot profile</h2></div></div><p className="rl-contract-summary">{simConfig.motors.length} motor · {simConfig.sensors.length} sensor · {simConfig.servos.length} servo</p><button className="rl-export-toggle" type="button" onClick={() => setShowExport((value) => !value)}>{showExport ? 'Sembunyikan' : 'Lihat'} export JSON</button>{showExport && <pre className="rl-export-json">{JSON.stringify(simConfig, null, 2)}</pre>}</section>
