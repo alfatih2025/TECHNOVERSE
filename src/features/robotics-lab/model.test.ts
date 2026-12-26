@@ -15,4 +15,9 @@ describe('robot assembly export contract', () => {
     expect(() => validateAssembly({ ...assembly, parts: [assembly.parts[0], assembly.parts[0]] })).toThrow();
     expect(() => validateAssembly({ ...assembly, parts: [{ ...assembly.parts[0], componentId: 'unknown-part' }] })).toThrow();
   });
+
+  it('accepts a deliberately empty assembly', () => {
+    const assembly = createStarterAssembly();
+    expect(validateAssembly({ ...assembly, rootPartId: '', parts: [], attachmentLinks: [] }).parts).toEqual([]);
+  });
 });

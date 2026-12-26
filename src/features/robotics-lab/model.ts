@@ -125,7 +125,8 @@ export function validateAssembly(value: unknown): RobotAssemblyDocument {
     ids.add(item.instanceId);
     if (!Array.isArray(item.positionMeters) || item.positionMeters.length !== 3 || !item.positionMeters.every(Number.isFinite) || !Array.isArray(item.rotationRadians) || item.rotationRadians.length !== 3 || !item.rotationRadians.every(Number.isFinite)) throw new Error('Posisi atau rotasi komponen tidak valid.');
   }
-  if (!ids.has(doc.rootPartId ?? '') || doc.parts.some((item) => item.parentId !== null && !ids.has(item.parentId ?? ''))) throw new Error('Referensi parent atau root assembly tidak valid.');
+  const emptyRoot = doc.parts.length === 0 && doc.rootPartId === '';
+  if ((!emptyRoot && !ids.has(doc.rootPartId ?? '')) || doc.parts.some((item) => item.parentId !== null && !ids.has(item.parentId ?? ''))) throw new Error('Referensi parent atau root assembly tidak valid.');
   if (!Array.isArray(doc.attachmentLinks)) throw new Error('Data konektor tidak valid.');
   return doc as RobotAssemblyDocument;
 }
