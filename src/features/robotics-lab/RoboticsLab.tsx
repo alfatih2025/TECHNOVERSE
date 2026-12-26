@@ -31,6 +31,7 @@ export function RoboticsLab() {
   });
   const [selectedId, setSelectedId] = useState<string | null>(document.rootPartId);
   const [snap, setSnap] = useState(true);
+  const [transformMode, setTransformMode] = useState<'translate' | 'rotate'>('translate');
   const [message, setMessage] = useState('Model awal siap diedit.');
   const [showExport, setShowExport] = useState(false);
   const [search, setSearch] = useState('');
@@ -86,12 +87,12 @@ export function RoboticsLab() {
     positionMeters[axis] = Math.round(value / step) * step;
     update(document.parts.map((part) => part.instanceId === selected.instanceId ? { ...part, positionMeters } : part));
   };
-  const rotateSelected = (axis: number) => {
-    if (!selected) return;
-    const rotationRadians = copyVector(selected.rotationRadians);
-    rotationRadians[axis] = (rotationRadians[axis] + Math.PI / 12) % (Math.PI * 2);
-    update(document.parts.map((part) => part.instanceId === selected.instanceId ? { ...part, rotationRadians } : part));
-    setMessage('Rotasi ditambah 15 derajat.');
+  const transformPart = (id: string, positionMeters: Vec3, rotationRadians: Vec3) => {
+    setDocument((current) => ({
+      ...current,
+      parts: current.parts.map((part) => part.instanceId === id ? { ...part, positionMeters, rotationRadians } : part),
+      updatedAt: stamp(),
+    }));
   };
 
   const save = () => {
@@ -114,7 +115,7 @@ export function RoboticsLab() {
       setDocument(parsed); setSelectedId(parsed.rootPartId); setMessage(`Assembly “${parsed.name}” berhasil dimuat.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'File tidak dapat dibaca.'); }
   };
-  const resetCameraMessage = () => setMessage('Kamera bisa diputar dengan drag dan di-zoom dengan pinch atau scroll.');
+  const resetCameraMessage = () => setMessage('Pilih komponen lalu tarik gizmo Geser/Putar. Drag area kosong untuk memutar kamera; scroll atau pinch untuk zoom.');
 
   const visibleComponents = CATALOG.filter((item) => `${item.name} ${item.category} ${item.nominalNote}`.toLowerCase().includes(search.toLowerCase()));
   const categories = [...new Set(visibleComponents.map((item) => item.category))];
@@ -141,8 +142,8 @@ export function RoboticsLab() {
         {categories.length ? categories.map((category) => <div className="rl-category" key={category}><h3>{category}</h3>{visibleComponents.filter((item) => item.category === category).map((item) => <button className="rl-catalog-item" key={item.id} type="button" onClick={() => addComponent(item.id)}><span className="rl-color-chip" style={{ background: item.color }}/><span>{item.name}<small>{item.nominalNote}</small></span><span className="rl-add-part"><Plus size={14}/></span></button>)}</div>) : <p className="rl-empty-search">Tidak ada komponen yang cocok. Coba kata lain.</p>}
       </aside>
       <div className="rl-center">
-        <div className="rl-toolbar" role="toolbar" aria-label="Alat assembly"><div className="rl-toolbar-group"><span className="rl-tool-active"><Move3D size={15}/> Pilih</span><button type="button" aria-pressed={snap} onClick={() => setSnap((value) => !value)}><Grid3X3 size={15}/> Snap {snap ? '5 mm' : 'mati'}</button><button type="button" onClick={() => selected && rotateSelected(1)} disabled={!selected}><Rotate3D size={15}/> Putar</button><button type="button" onClick={duplicateSelected} disabled={!selected}><Copy size={15}/> Duplikat</button><button type="button" onClick={removeSelected} disabled={!selected || selected.instanceId === document.rootPartId}><Trash2 size={15}/> Hapus</button></div><span className="rl-toolbar-divider"/><label className="rl-drive-select">DRIVE<select value={document.driveType} aria-label="Jenis drivetrain" onChange={(event) => setDocument((current) => ({ ...current, driveType: event.target.value as RobotAssemblyDocument['driveType'], updatedAt: stamp() }))}><option value="differential-2wd">2WD</option><option value="skid-steer-4wd">4WD skid-steer</option><option value="none">Tanpa drive</option></select></label><button className="rl-view-help" type="button" onClick={resetCameraMessage} aria-label="Kontrol kamera"><CircleHelp size={16}/></button></div>
-        <div className="rl-viewport"><SceneBoundary><Suspense fallback={<div className="rl-scene-loading">Menyiapkan workplane 3D…</div>}><RoboticsScene parts={document.parts} selectedId={selectedId} select={setSelectedId}/></Suspense></SceneBoundary><div className="rl-stage-label"><span className="rl-stage-live"/> WORKPLANE <i/> {document.parts.length} PARTS</div><div className="rl-axis-label">Y ↑ &nbsp; · &nbsp; Z →</div></div>
+        <div className="rl-toolbar" role="toolbar" aria-label="Alat assembly"><div className="rl-toolbar-group"><button className={transformMode === 'translate' ? 'rl-tool-active' : ''} type="button" aria-pressed={transformMode === 'translate'} onClick={() => setTransformMode('translate')}><Move3D size={15}/> Geser</button><button className={transformMode === 'rotate' ? 'rl-tool-active' : ''} type="button" aria-pressed={transformMode === 'rotate'} onClick={() => setTransformMode('rotate')}><Rotate3D size={15}/> Putar</button><button type="button" aria-pressed={snap} onClick={() => setSnap((value) => !value)}><Grid3X3 size={15}/> Snap {snap ? '5 mm' : 'mati'}</button><button type="button" onClick={duplicateSelected} disabled={!selected}><Copy size={15}/> Duplikat</button><button type="button" onClick={removeSelected} disabled={!selected || selected.instanceId === document.rootPartId}><Trash2 size={15}/> Hapus</button></div><span className="rl-toolbar-divider"/><label className="rl-drive-select">DRIVE<select value={document.driveType} aria-label="Jenis drivetrain" onChange={(event) => setDocument((current) => ({ ...current, driveType: event.target.value as RobotAssemblyDocument['driveType'], updatedAt: stamp() }))}><option value="differential-2wd">2WD</option><option value="skid-steer-4wd">4WD skid-steer</option><option value="none">Tanpa drive</option></select></label><button className="rl-view-help" type="button" onClick={resetCameraMessage} aria-label="Kontrol kamera"><CircleHelp size={16}/></button></div>
+        <div className="rl-viewport"><SceneBoundary><Suspense fallback={<div className="rl-scene-loading">Menyiapkan workplane 3D…</div>}><RoboticsScene parts={document.parts} selectedId={selectedId} mode={transformMode} snap={snap} select={setSelectedId} transform={transformPart}/></Suspense></SceneBoundary><div className="rl-stage-label"><span className="rl-stage-live"/> WORKPLANE <i/> {document.parts.length} PARTS</div><div className="rl-axis-label">Y ↑ &nbsp; · &nbsp; Z →</div></div>
         <div className="rl-status" role="status"><i/> <span>{message}</span><small>SI UNITS · {document.parts.length}/100</small></div>
         <div className="rl-bottom-panels">
           <section className="rl-subpanel"><div className="rl-subheading"><div><span>HIERARCHY</span><h2>Assembly</h2></div><span className="rl-count">{document.parts.length} parts</span></div><ul className="rl-tree">{document.parts.map((part) => { const catalog = CATALOG.find((item) => item.id === part.componentId)!; return <li key={part.instanceId} className={part.parentId ? 'rl-child' : ''}><button type="button" aria-current={selectedId === part.instanceId ? 'true' : undefined} onClick={() => setSelectedId(part.instanceId)}><span className="rl-tree-dot" style={{ background: catalog.color }}/><span>{catalog.name}</span>{part.instanceId === document.rootPartId && <small>ROOT</small>}</button></li>; })}</ul></section>
