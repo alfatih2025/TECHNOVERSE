@@ -53,6 +53,8 @@ export interface CatalogComponent {
   variant?: string;
   imageUrl?: string;
   imageAlt?: string;
+  imageSourceUrl?: string;
+  pinoutImageUrl?: string;
   shortDescription: string;
   description: string;
   applications: string[];
