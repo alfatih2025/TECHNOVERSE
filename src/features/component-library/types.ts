@@ -51,6 +51,8 @@ export interface CatalogComponent {
   manufacturer?: string;
   model?: string;
   variant?: string;
+  imageUrl?: string;
+  imageAlt?: string;
   shortDescription: string;
   description: string;
   applications: string[];

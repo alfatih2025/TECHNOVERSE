@@ -16,6 +16,7 @@ export interface ComponentDefinition {
   description: string;
   pins: PinDefinition[];
   color: string;
+  gpioPins?: string[];
 }
 
 export interface PlacedComponent {
@@ -73,6 +74,9 @@ export const COMPONENTS: ComponentDefinition[] = [
     { id: 'd2', label: 'D2 · digital out', direction: 'output' },
     { id: '5v', label: '5V', direction: 'power' },
     { id: 'gnd', label: 'GND', direction: 'ground' },
+  ] },
+  { id: 'esp32-devkitc-v4', name: 'ESP32-DevKitC V4', kind: 'board', description: 'ESP32-WROOM-32 · logika 3.3 V · demo GPIO virtual', color: '#58a6ff', gpioPins: ['gpio2','gpio4','gpio5','gpio18','gpio19','gpio21','gpio22','gpio23','gpio25','gpio26','gpio27','gpio32','gpio33'], pins: [
+    { id: '3v3', label: '3V3', direction: 'power' }, { id: 'gpio2', label: 'GPIO2', direction: 'output' }, { id: 'gpio4', label: 'GPIO4', direction: 'output' }, { id: 'gpio5', label: 'GPIO5', direction: 'output' }, { id: 'gpio18', label: 'GPIO18', direction: 'output' }, { id: 'gpio19', label: 'GPIO19', direction: 'output' }, { id: 'gpio21', label: 'GPIO21', direction: 'output' }, { id: 'gpio22', label: 'GPIO22', direction: 'output' }, { id: 'gpio23', label: 'GPIO23', direction: 'output' }, { id: 'gpio25', label: 'GPIO25', direction: 'output' }, { id: 'gpio26', label: 'GPIO26', direction: 'output' }, { id: 'gpio27', label: 'GPIO27', direction: 'output' }, { id: 'gpio32', label: 'GPIO32', direction: 'output' }, { id: 'gpio33', label: 'GPIO33', direction: 'output' }, { id: 'gnd', label: 'GND', direction: 'ground' },
   ] },
   { id: 'led-red-v1', name: 'LED merah', kind: 'led', description: 'LED virtual untuk demonstrasi digital on/off.', color: '#ff667d', pins: [
     { id: 'anode', label: 'Anoda (+)', direction: 'input', required: true },

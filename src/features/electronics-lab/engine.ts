@@ -48,9 +48,10 @@ export function tickDigitalDemo(circuit: CircuitDocument, elapsedMs: number): Si
   const board = circuit.components.find((component) => component.instanceId === circuit.boardId);
   const led = circuit.components.find((component) => COMPONENTS.find((definition) => definition.id === component.componentDefinitionId)?.kind === 'led');
   const gnd = circuit.components.find((component) => COMPONENTS.find((definition) => definition.id === component.componentDefinitionId)?.kind === 'board');
+  const outputPinId = typeof board?.properties.outputPinId === 'string' ? board.properties.outputPinId : 'd2';
   const digitalOutputHigh = Math.floor(elapsedMs / 1000) % 2 === 0;
   const wired = Boolean(board && led && gnd && connected(circuit,
-    { componentInstanceId: board.instanceId, pinId: 'd2' }, { componentInstanceId: led.instanceId, pinId: 'anode' }) &&
+    { componentInstanceId: board.instanceId, pinId: outputPinId }, { componentInstanceId: led.instanceId, pinId: 'anode' }) &&
     connected(circuit, { componentInstanceId: led.instanceId, pinId: 'cathode' }, { componentInstanceId: gnd.instanceId, pinId: 'gnd' }));
-  return { status: 'running', elapsedMs, digitalOutputHigh, ledOn: wired && digitalOutputHigh, message: wired ? (digitalOutputHigh ? 'D2 HIGH · LED menyala (model digital)' : 'D2 LOW · LED mati (model digital)') : 'Sambungkan D2 → Anoda LED dan Katoda LED → GND untuk demonstrasi ini.' };
+  return { status: 'running', elapsedMs, digitalOutputHigh, ledOn: wired && digitalOutputHigh, message: wired ? (digitalOutputHigh ? `${outputPinId === 'd2' ? 'D2' : outputPinId.toUpperCase()} HIGH · LED menyala (model digital)` : `${outputPinId === 'd2' ? 'D2' : outputPinId.toUpperCase()} LOW · LED mati (model digital)`) : `Sambungkan ${outputPinId === 'd2' ? 'D2' : outputPinId.toUpperCase()} → Anoda LED dan Katoda LED → GND untuk demonstrasi ini.` };
 }
