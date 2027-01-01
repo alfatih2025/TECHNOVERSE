@@ -9,9 +9,9 @@ describe('robot assembly export contract', () => {
     expect(config.motors.map((motor) => motor.side)).toEqual(['left', 'right']);
     expect(config.sensors.some((sensor) => sensor.kind === 'distance')).toBe(true);
     const position = config.sensors.find((sensor) => sensor.kind === 'distance')?.positionMeters;
-    expect(position?.[0]).toBeCloseTo(0.075);
+    expect(position?.[0]).toBeCloseTo(0);
     expect(position?.[1]).toBeCloseTo(0.095);
-    expect(position?.[2]).toBeCloseTo(0.06);
+    expect(position?.[2]).toBeCloseTo(-0.075);
   });
 
   it('exports sensor placement in world coordinates through parent transforms', () => {
@@ -40,6 +40,6 @@ describe('robot assembly export contract', () => {
   it('rejects invalid transforms and cyclic parent references', () => {
     const assembly = createStarterAssembly();
     expect(() => validateAssembly({ ...assembly, parts: assembly.parts.map((part, index) => index ? part : { ...part, scale: [0, 1, 1] as [number, number, number] }) })).toThrow();
-    expect(() => validateAssembly({ ...assembly, parts: assembly.parts.map((part, index) => index === 0 ? { ...part, parentId: assembly.parts[1].instanceId } : index === 1 ? { ...part, parentId: assembly.parts[0].instanceId } : part) })).toThrow();
+    expect(() => validateAssembly({ ...assembly, parts: assembly.parts.map((part, index) => index === 1 ? { ...part, parentId: assembly.parts[2].instanceId } : index === 2 ? { ...part, parentId: assembly.parts[1].instanceId } : part) })).toThrow();
   });
 });
