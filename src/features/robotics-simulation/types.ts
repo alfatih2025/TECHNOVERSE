@@ -95,5 +95,14 @@ export function isRobotAssemblyConfig(value: unknown): value is RobotAssemblyCon
     && Number.isFinite(candidate.drive.trackWidthM) && candidate.drive.trackWidthM > 0
     && Number.isFinite(candidate.drive.wheelDiameterM) && candidate.drive.wheelDiameterM > 0
     && Number.isFinite(candidate.drive.maxWheelRpm) && candidate.drive.maxWheelRpm > 0
-    && Array.isArray(candidate.sensors) && Array.isArray(candidate.servos);
+    && Array.isArray(candidate.sensors) && candidate.sensors.every((sensor) => !!sensor && typeof sensor.id === 'string'
+      && ['distance', 'line'].includes(sensor.kind) && Array.isArray(sensor.positionM) && sensor.positionM.length === 2
+      && sensor.positionM.every((n) => typeof n === 'number' && Number.isFinite(n))
+      && (sensor.yawRad === undefined || Number.isFinite(sensor.yawRad))
+      && (sensor.maxRangeM === undefined || (Number.isFinite(sensor.maxRangeM) && sensor.maxRangeM > 0))
+      && (sensor.fieldOfViewRad === undefined || (Number.isFinite(sensor.fieldOfViewRad) && sensor.fieldOfViewRad > 0 && sensor.fieldOfViewRad <= Math.PI))
+      && (sensor.threshold === undefined || Number.isFinite(sensor.threshold)))
+    && Array.isArray(candidate.servos) && candidate.servos.every((servo) => !!servo && typeof servo.id === 'string'
+      && Number.isFinite(servo.minAngleRad) && Number.isFinite(servo.maxAngleRad) && servo.minAngleRad <= servo.maxAngleRad
+      && Number.isFinite(servo.initialAngleRad));
 }

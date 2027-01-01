@@ -121,14 +121,49 @@ export function validateAssembly(value: unknown): RobotAssemblyDocument {
   if (typeof doc.id !== 'string' || typeof doc.name !== 'string' || !['differential-2wd', 'skid-steer-4wd', 'none'].includes(String(doc.driveType))) throw new Error('Informasi utama assembly tidak lengkap.');
   const ids = new Set<string>();
   for (const item of doc.parts) {
-    if (!item || typeof item.instanceId !== 'string' || ids.has(item.instanceId) || !CATALOG.some((c) => c.id === item.componentId)) throw new Error('Ada komponen tidak dikenal atau ID ganda.');
+    if (!item || typeof item.instanceId !== 'string' || !item.instanceId || ids.has(item.instanceId) || !CATALOG.some((c) => c.id === item.componentId)) throw new Error('Ada komponen tidak dikenal atau ID ganda.');
     ids.add(item.instanceId);
-    if (!Array.isArray(item.positionMeters) || item.positionMeters.length !== 3 || !item.positionMeters.every(Number.isFinite) || !Array.isArray(item.rotationRadians) || item.rotationRadians.length !== 3 || !item.rotationRadians.every(Number.isFinite)) throw new Error('Posisi atau rotasi komponen tidak valid.');
+    if (!Array.isArray(item.positionMeters) || item.positionMeters.length !== 3 || !item.positionMeters.every((n) => typeof n === 'number' && Number.isFinite(n)) || !Array.isArray(item.rotationRadians) || item.rotationRadians.length !== 3 || !item.rotationRadians.every((n) => typeof n === 'number' && Number.isFinite(n)) || !Array.isArray(item.scale) || item.scale.length !== 3 || !item.scale.every((n) => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 100) || !item.properties || typeof item.properties !== 'object' || Array.isArray(item.properties) || Object.keys(item.properties).length > 30 || !Object.values(item.properties).every((v) => ['string', 'number', 'boolean'].includes(typeof v) && (typeof v !== 'number' || Number.isFinite(v)))) throw new Error('Transformasi atau properti komponen tidak valid.');
   }
   const emptyRoot = doc.parts.length === 0 && doc.rootPartId === '';
-  if ((!emptyRoot && !ids.has(doc.rootPartId ?? '')) || doc.parts.some((item) => item.parentId !== null && !ids.has(item.parentId ?? ''))) throw new Error('Referensi parent atau root assembly tidak valid.');
-  if (!Array.isArray(doc.attachmentLinks)) throw new Error('Data konektor tidak valid.');
+  if ((!emptyRoot && !ids.has(doc.rootPartId ?? '')) || doc.parts.some((item) => item.parentId !== null && (typeof item.parentId !== 'string' || !ids.has(item.parentId)))) throw new Error('Referensi parent atau root assembly tidak valid.');
+  if (!emptyRoot) {
+    const root = doc.parts.find((item) => item.instanceId === doc.rootPartId);
+    if (root?.parentId !== null) throw new Error('Root assembly tidak boleh memiliki parent.');
+    for (const item of doc.parts) {
+      const seen = new Set<string>();
+      let cursor: RobotAssemblyPart | undefined = item;
+      while (cursor && cursor.instanceId !== doc.rootPartId) {
+        if (seen.has(cursor.instanceId) || cursor.parentId === null) throw new Error('Struktur parent assembly mengandung siklus atau bagian terputus.');
+        seen.add(cursor.instanceId);
+        cursor = doc.parts.find((part) => part.instanceId === cursor?.parentId);
+      }
+    }
+  }
+  if (!Array.isArray(doc.attachmentLinks) || doc.attachmentLinks.some((link) => !link || !ids.has(link.sourceInstanceId) || !ids.has(link.targetInstanceId) || typeof link.sourceConnectorId !== 'string' || typeof link.targetConnectorId !== 'string' || !['compatible', 'visual-only'].includes(link.compatibility))) throw new Error('Data konektor tidak valid.');
   return doc as RobotAssemblyDocument;
+}
+
+function rotateVector([x, y, z]: Vec3, [rx, ry, rz]: Vec3): Vec3 {
+  const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+  // Three.js Euler XYZ applies the local Z, then Y, then X rotations to a point.
+  const x1 = x * cz - y * sz, y1 = x * sz + y * cz, z1 = z;
+  const x2 = x1 * cy + z1 * sy, y2 = y1, z2 = -x1 * sy + z1 * cy;
+  return [x2, y2 * cx - z2 * sx, y2 * sx + z2 * cx];
+}
+
+function worldTransform(doc: RobotAssemblyDocument, item: RobotAssemblyPart) {
+  let position: Vec3 = [0, 0, 0];
+  let forward: Vec3 = [0, 0, -1];
+  let cursor: RobotAssemblyPart | undefined = item;
+  while (cursor) {
+    const rotated = rotateVector(position, cursor.rotationRadians);
+    position = [cursor.positionMeters[0] + rotated[0], cursor.positionMeters[1] + rotated[1], cursor.positionMeters[2] + rotated[2]];
+    forward = rotateVector(forward, cursor.rotationRadians);
+    cursor = cursor.parentId === null ? undefined : doc.parts.find((part) => part.instanceId === cursor?.parentId);
+  }
+  // Phase 7 maps world -Z to forward and world -X to left.
+  return { position, yaw: Math.atan2(-forward[0], -forward[2]) };
 }
 
 export function exportRobotSimulationConfig(document: RobotAssemblyDocument): RobotSimulationConfig {
@@ -141,8 +176,10 @@ export function exportRobotSimulationConfig(document: RobotAssemblyDocument): Ro
   const sensors: RobotSimulationConfig['sensors'] = [];
   for (const item of doc.parts) {
     const component = byId.get(item.componentId);
-    if (component?.kind === 'distance-sensor') sensors.push({ id: item.instanceId, kind: 'distance', positionMeters: item.positionMeters, headingRadians: item.rotationRadians[1], maxRangeMeters: component.sensorRangeMeters ?? null });
-    if (component?.kind === 'line-sensor') sensors.push({ id: item.instanceId, kind: 'line', positionMeters: item.positionMeters, headingRadians: item.rotationRadians[1], maxRangeMeters: null });
+    if (component?.kind === 'distance-sensor' || component?.kind === 'line-sensor') {
+      const world = worldTransform(doc, item);
+      sensors.push({ id: item.instanceId, kind: component.kind === 'distance-sensor' ? 'distance' : 'line', positionMeters: world.position, headingRadians: world.yaw, maxRangeMeters: component.kind === 'distance-sensor' ? component.sensorRangeMeters ?? null : null });
+    }
   }
   const servos = doc.parts.flatMap((item) => {
     const component = byId.get(item.componentId);

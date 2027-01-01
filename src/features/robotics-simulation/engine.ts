@@ -1,4 +1,4 @@
-import type { RobotAssemblyConfig, RobotSimulationWorld, RobotSimulationState, RobotPose, SensorReading, RobotTelemetryEvent, SupportedRobotInstruction } from './types';
+import { isRobotAssemblyConfig, type RobotAssemblyConfig, type RobotSimulationWorld, type RobotSimulationState, type RobotPose, type SensorReading, type RobotTelemetryEvent, type SupportedRobotInstruction } from './types';
 import type { RobotSimulationConfig } from '../robotics-lab/model';
 
 export const FIXED_STEP_SECONDS = 0.05;
@@ -41,6 +41,10 @@ export class RobotSimulationEngine {
 
   constructor(input: RobotAssemblyConfig | RobotSimulationConfig, world: RobotSimulationWorld, initialPose: RobotPose = { xM: 0, yM: 0, headingRad: 0 }) {
     const assembly = 'driveType' in input ? adaptPhase6SimulationConfig(input) : input;
+    if (!isRobotAssemblyConfig(assembly)) throw new Error('Konfigurasi assembly simulasi tidak valid.');
+    if (!world || !Array.isArray(world.obstacles) || !world.obstacles.every((obstacle) => !!obstacle && typeof obstacle.id === 'string' && Number.isFinite(obstacle.xM) && Number.isFinite(obstacle.yM) && Number.isFinite(obstacle.radiusM) && obstacle.radiusM > 0)
+      || !world.track || typeof world.track.enabled !== 'boolean' || !Number.isFinite(world.track.centerYM) || !Number.isFinite(world.track.widthM) || world.track.widthM < 0 || !Number.isFinite(world.track.sensorOffsetXM)
+      || ![initialPose.xM, initialPose.yM, initialPose.headingRad].every(Number.isFinite)) throw new Error('Dunia atau posisi awal simulasi tidak valid.');
     this.assembly = structuredClone(assembly);
     this.world = structuredClone(world);
     this.initialPose = { ...initialPose };
@@ -56,6 +60,7 @@ export class RobotSimulationEngine {
   setRunning(running: boolean): void { this.stateValue.running = running; }
   setDrive(left: number, right: number): void {
     if (this.assembly.drive.kind === 'none') throw new Error('Assembly ini tidak memiliki drivetrain yang didukung.');
+    if (!Number.isFinite(left) || !Number.isFinite(right)) throw new RangeError('Perintah motor harus berupa angka yang valid.');
     this.stateValue.motors.leftCommand = clamp(left, -1, 1);
     this.stateValue.motors.rightCommand = clamp(right, -1, 1);
     this.record('actuator', `Motor kiri ${this.stateValue.motors.leftCommand.toFixed(2)}, kanan ${this.stateValue.motors.rightCommand.toFixed(2)}.`);
