@@ -6,7 +6,7 @@ Fondasi platform belajar teknik interaktif: elektronik, IoT, pemrograman mikroko
 
 Phase 1–8 menyediakan fondasi aplikasi, Learning Center, Component Library, Virtual Electronics Lab, Programming Lab, Robotics Laboratory, Robotics Simulation, dan akun/proyek cloud opsional.
 
-Lab elektronik memakai katalog edukatif internal sementara. Editor mendukung komponen dan koneksi langsung, validasi dasar, demo digital D2/LED, undo/redo, serta penyimpanan lokal; pemetaan hole breadboard ke electrical net dan solver analog belum tersedia. Robot 3D memakai geometri prosedural dan data assembly versi 1. Simulator robot adalah model kinematika edukatif deterministik, bukan simulasi fisika.
+Lab elektronik memakai katalog edukatif internal sementara. Editor mendukung komponen dan koneksi langsung, validasi dasar, demo digital D2/LED, undo/redo, serta penyimpanan lokal; pemetaan hole breadboard ke electrical net dan solver analog belum tersedia. Robotics Lab memuat template Smart Electronics Workbench bergaya industrial dengan ukuran acuan Tinkercad dan template robot 2WD. Geometri 3D bersifat prosedural; simulator robot tetap model kinematika edukatif deterministik, bukan simulasi fisika.
 
 Programming Lab menyediakan blok terbatas dan contoh C++; source C++ bebas tidak dieksekusi. Blok output serial, variabel, kondisi, repeat, dan delay berjalan melalui allow-list; GPIO belum terhubung ke simulator Phase 4. Akun, proyek, dan sinkronisasi progres Phase 8 memakai Supabase secara opsional; tanpa konfigurasi, aplikasi tetap berjalan lokal.
 
@@ -52,6 +52,14 @@ Buka `/programming-lab`. Blocks mode hanya menjalankan instruction yang di-allow
 
 Snippet disimpan pada penyimpanan lokal versi `technoverse.programming.snippets.v1` dan juga muncul sebagai proyek lokal. Project JSON dibatasi hingga 1 MB dan menolak key/credential yang tampak sensitif; ini bukan pengganti kontrol keamanan untuk data yang dimasukkan pengguna.
 
+### Robotics Lab
+
+Buka `/robotics-lab` untuk merakit template **Smart Electronics Workbench** atau beralih ke template **Robot 2WD**. Workbench menggunakan proporsi meja 1.200 × 650 mm, tabletop pada tinggi 750 mm, dan rak monitor pada tinggi 870 mm. Model awal mencakup rangka serta kaki hitam, laci dan tray kabel, monitor, keyboard, mouse, alas ESD, breadboard, Arduino Uno, ESP32, organizer komponen, lampu, panel kontrol, grommet, dan aksesori.
+
+Inspector workbench menerima posisi dalam mm dengan sumbu Tinkercad: X kiri/kanan, Y depan/belakang, Z vertikal. Posisi awal ditampilkan sebagai koordinat sudut bawah komponen. Scene Three.js tetap memakai Y sebagai sumbu vertikal dan memetakan koordinat Tinkercad ke sumbu scene tersebut. Geser, rotasi, snap 5 mm, duplikasi, penghapusan, hierarchy, penyimpanan lokal, serta import/export JSON tersedia. Saat mengganti template, assembly aktif disimpan di browser.
+
+Workbench adalah ilustrasi 3D prosedural, bukan file Tinkercad atau rancangan fabrikasi tervalidasi. Grommet hanya detail visual; lubang tidak dipotong secara boolean pada tabletop. Kabel, dimensi aksesori, dan sambungan merupakan pendekatan visual. Template robot 2WD tetap menyediakan export kontrak simulasi; workbench tidak dikirim ke simulator robot.
+
 ### Phase 8 storage
 
 `/projects` menyediakan CRUD proyek code melalui penyimpanan lokal, lalu CRUD cloud setelah login. Import lokal ke cloud hanya berjalan setelah konfirmasi; sumber lokal tetap disimpan. Update cloud memakai pemeriksaan `updated_at` dan menolak konflik, dengan opsi simpan salinan lokal. Progress Learning Center tetap lokal sampai pengguna menekan “Gabungkan progres lokal ke cloud”; setelah itu sinkronisasi progress berikutnya diaktifkan untuk akun tersebut.
@@ -74,7 +82,7 @@ Di Android, folder `/storage/emulated/0` membatasi symlink dan pemetaan native b
 - `src/navigation/` — definisi item navigasi.
 - `src/pages/` — halaman beranda dan route bagian produk.
 - `src/features/electronics-lab/` — model rangkaian, validasi, demo digital terbatas, dan editor SVG.
-- `src/features/robotics-lab/` — kontrak assembly, katalog model prosedural, dan editor 3D.
+- `src/features/robotics-lab/` — template workbench dan robot 2WD, katalog model prosedural, kontrak assembly, serta editor 3D. Detail ukuran dan koordinat ada di `src/features/robotics-lab/README.md`.
 - `src/features/robotics-simulation/` — engine kinematika deterministik, adapter typed, dan panel telemetry.
 - `src/styles/` — token desain dan gaya global responsif.
 - `src/App.tsx` — pemetaan route aplikasi.
