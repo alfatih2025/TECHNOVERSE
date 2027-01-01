@@ -1,5 +1,5 @@
 export type Vec3 = [number, number, number];
-export type ComponentKind = 'controller' | 'chassis' | 'motor' | 'wheel' | 'distance-sensor' | 'line-sensor' | 'servo' | 'mount';
+export type ComponentKind = 'controller' | 'chassis' | 'motor' | 'wheel' | 'distance-sensor' | 'line-sensor' | 'servo' | 'mount' | 'fixture';
 export type DriveType = 'differential-2wd' | 'skid-steer-4wd' | 'none';
 
 export interface CatalogComponent {
@@ -82,6 +82,40 @@ export const CATALOG: CatalogComponent[] = [
   { id: 'line-array', name: 'Line sensor array', kind: 'line-sensor', category: 'Sensor', color: '#826ab4', sizeMeters: [0.055, 0.012, 0.018], nominalNote: 'Illustrative educational model', connectorType: 'frame' },
   { id: 'servo', name: 'Servo motor', kind: 'servo', category: 'Motion', color: '#cf596b', sizeMeters: [0.04, 0.028, 0.022], nominalNote: 'Illustrative educational model', connectorType: 'frame', servoLimitsRadians: [-1.047, 1.047] },
   { id: 'sensor-mount', name: 'Sensor mount', kind: 'mount', category: 'Mechanical', color: '#8696a5', sizeMeters: [0.04, 0.025, 0.025], nominalNote: 'Visual-only mounting part', connectorType: 'frame' },
+  { id: 'desk-top', name: 'Walnut desktop · 1200 × 650 mm', kind: 'fixture', category: 'Workbench · Structure', color: '#795238', sizeMeters: [1.2, 0.025, 0.65], nominalNote: 'Walnut top, rounded 8 mm corners', connectorType: 'desk-frame' },
+  { id: 'desk-leg', name: 'Steel desk leg · 725 mm', kind: 'fixture', category: 'Workbench · Structure', color: '#20262b', sizeMeters: [0.05, 0.725, 0.05], nominalNote: 'Matte black square tube', connectorType: 'desk-frame' },
+  { id: 'desk-foot', name: 'Protective leveling foot', kind: 'fixture', category: 'Workbench · Structure', color: '#111518', sizeMeters: [0.05, 0.008, 0.05], nominalNote: 'Black foot pad, 50 mm diameter', connectorType: 'desk-frame' },
+  { id: 'desk-rail-long', name: 'Long desk reinforcement rail', kind: 'fixture', category: 'Workbench · Structure', color: '#242a2f', sizeMeters: [1.02, 0.08, 0.035], nominalNote: 'Graphite steel support', connectorType: 'desk-frame' },
+  { id: 'desk-rail-side', name: 'Side desk reinforcement rail', kind: 'fixture', category: 'Workbench · Structure', color: '#242a2f', sizeMeters: [0.035, 0.08, 0.47], nominalNote: 'Graphite steel support', connectorType: 'desk-frame' },
+  { id: 'desk-drawer', name: 'Graphite utility drawer', kind: 'fixture', category: 'Workbench · Storage', color: '#343a3f', sizeMeters: [0.42, 0.1, 0.35], nominalNote: 'Front mounted, 420 × 350 × 100 mm', connectorType: 'drawer' },
+  { id: 'drawer-handle', name: 'Drawer pull handle', kind: 'fixture', category: 'Workbench · Storage', color: '#111518', sizeMeters: [0.11, 0.015, 0.012], nominalNote: 'Horizontal black metal pull', connectorType: 'drawer' },
+  { id: 'cable-tray', name: 'Under-desk cable tray', kind: 'fixture', category: 'Workbench · Storage', color: '#161b1f', sizeMeters: [0.9, 0.045, 0.1], nominalNote: 'Rear cable and adapter management', connectorType: 'desk-frame' },
+  { id: 'cable-grommet', name: '60 mm cable grommet', kind: 'fixture', category: 'Workbench · Structure', color: '#252b30', sizeMeters: [0.06, 0.004, 0.06], nominalNote: 'Pair of tidy rear tabletop pass-throughs', connectorType: 'desk-top' },
+  { id: 'monitor-riser', name: 'Walnut monitor riser · 1000 mm', kind: 'fixture', category: 'Workbench · Computer', color: '#795238', sizeMeters: [1, 0.02, 0.18], nominalNote: 'Raised rear display shelf', connectorType: 'desk-frame' },
+  { id: 'riser-support', name: 'Monitor riser support', kind: 'fixture', category: 'Workbench · Computer', color: '#252b30', sizeMeters: [0.04, 0.1, 0.16], nominalNote: 'Pair of steel shelf supports', connectorType: 'desk-frame' },
+  { id: 'monitor-bezel', name: '27 inch monitor housing', kind: 'fixture', category: 'Workbench · Computer', color: '#151b21', sizeMeters: [0.52, 0.3, 0.035], nominalNote: 'Black 520 × 300 mm display', connectorType: 'vesa' },
+  { id: 'monitor-stand-base', name: 'Monitor stand base', kind: 'fixture', category: 'Workbench · Computer', color: '#222a31', sizeMeters: [0.2, 0.01, 0.12], nominalNote: 'Low profile weighted base', connectorType: 'vesa' },
+  { id: 'monitor-stand-post', name: 'Monitor stand post', kind: 'fixture', category: 'Workbench · Computer', color: '#313b43', sizeMeters: [0.05, 0.1, 0.05], nominalNote: 'Steel display support', connectorType: 'vesa' },
+  { id: 'keyboard', name: 'Compact workstation keyboard', kind: 'fixture', category: 'Workbench · Computer', color: '#242a30', sizeMeters: [0.45, 0.018, 0.15], nominalNote: 'Graphite keyboard with sculpted key caps', connectorType: 'usb' },
+  { id: 'mousepad', name: 'Dark grey mouse mat', kind: 'fixture', category: 'Workbench · Computer', color: '#343a3f', sizeMeters: [0.25, 0.003, 0.2], nominalNote: '250 × 200 mm desk mat', connectorType: 'surface' },
+  { id: 'mouse', name: 'Wireless ergonomic mouse', kind: 'fixture', category: 'Workbench · Computer', color: '#151b20', sizeMeters: [0.11, 0.035, 0.075], nominalNote: 'Black shell with center scroll wheel', connectorType: 'usb' },
+  { id: 'electronics-mat', name: 'ESD electronics work mat', kind: 'fixture', category: 'Workbench · Electronics', color: '#343a40', sizeMeters: [0.28, 0.003, 0.22], nominalNote: 'Dark anti-static work surface', connectorType: 'surface' },
+  { id: 'breadboard', name: 'Solderless breadboard', kind: 'fixture', category: 'Workbench · Electronics', color: '#edf0ec', sizeMeters: [0.165, 0.01, 0.055], nominalNote: 'Power rails and terminal strips', connectorType: 'electronics' },
+  { id: 'uno-board', name: 'Arduino Uno development board', kind: 'fixture', category: 'Workbench · Electronics', color: '#2675a8', sizeMeters: [0.075, 0.003, 0.055], nominalNote: 'USB, barrel jack, headers and main IC', connectorType: 'electronics' },
+  { id: 'esp32-board', name: 'ESP32 DevKit development board', kind: 'fixture', category: 'Workbench · Electronics', color: '#27394a', sizeMeters: [0.055, 0.003, 0.028], nominalNote: 'PCB antenna, headers and USB port', connectorType: 'electronics' },
+  { id: 'organizer', name: 'Three bay component organizer', kind: 'fixture', category: 'Workbench · Storage', color: '#59636b', sizeMeters: [0.25, 0.045, 0.1], nominalNote: 'Resistors, sensors and jumper storage', connectorType: 'storage' },
+  { id: 'desk-lamp-base', name: 'LED task lamp base', kind: 'fixture', category: 'Workbench · Lighting', color: '#20262b', sizeMeters: [0.1, 0.012, 0.1], nominalNote: 'Weighted circular lamp base', connectorType: 'lamp' },
+  { id: 'desk-lamp-stem', name: 'LED task lamp stem', kind: 'fixture', category: 'Workbench · Lighting', color: '#20262b', sizeMeters: [0.018, 0.2, 0.018], nominalNote: 'Matte black vertical arm', connectorType: 'lamp' },
+  { id: 'desk-lamp-arm', name: 'LED task lamp arm', kind: 'fixture', category: 'Workbench · Lighting', color: '#20262b', sizeMeters: [0.13, 0.016, 0.016], nominalNote: 'Adjustable horizontal arm', connectorType: 'lamp' },
+  { id: 'desk-lamp-head', name: 'LED task lamp head', kind: 'fixture', category: 'Workbench · Lighting', color: '#20262b', sizeMeters: [0.13, 0.025, 0.06], nominalNote: 'Black shade with soft LED diffuser', connectorType: 'lamp' },
+  { id: 'control-panel', name: 'Smart workstation control panel', kind: 'fixture', category: 'Workbench · Controls', color: '#252c32', sizeMeters: [0.14, 0.012, 0.055], nominalNote: 'LCD, two keys, encoder and status LED', connectorType: 'electronics' },
+  { id: 'pencil-cup', name: 'Perforated tool cup', kind: 'fixture', category: 'Workbench · Accessories', color: '#3d484f', sizeMeters: [0.075, 0.09, 0.075], nominalNote: 'Organizes pens and small tools', connectorType: 'surface' },
+  { id: 'desk-mug', name: 'Ceramic desk mug', kind: 'fixture', category: 'Workbench · Accessories', color: '#e4e2dc', sizeMeters: [0.075, 0.085, 0.075], nominalNote: 'Compact workshop cup', connectorType: 'surface' },
+  { id: 'screwdriver', name: 'Precision screwdriver', kind: 'fixture', category: 'Workbench · Accessories', color: '#dc7544', sizeMeters: [0.018, 0.12, 0.018], nominalNote: 'Small electronics hand tool', connectorType: 'surface' },
+  { id: 'jumper-wire', name: 'Teal jumper lead', kind: 'fixture', category: 'Workbench · Accessories', color: '#18a9ad', sizeMeters: [0.11, 0.012, 0.035], nominalNote: 'Short tidy electronics lead', connectorType: 'electronics' },
+  { id: 'usb-cable', name: 'USB cable', kind: 'fixture', category: 'Workbench · Accessories', color: '#30383f', sizeMeters: [0.18, 0.012, 0.04], nominalNote: 'Cable routed behind the display stand', connectorType: 'usb' },
+  { id: 'small-pcb', name: 'Prototype sensor PCB', kind: 'fixture', category: 'Workbench · Electronics', color: '#278f79', sizeMeters: [0.05, 0.003, 0.04], nominalNote: 'Small populated green circuit board', connectorType: 'electronics' },
+  { id: 'notebook', name: 'Workshop notebook', kind: 'fixture', category: 'Workbench · Accessories', color: '#426875', sizeMeters: [0.14, 0.012, 0.19], nominalNote: 'Compact project notes book', connectorType: 'surface' },
 ];
 
 const now = () => new Date().toISOString();
@@ -110,6 +144,41 @@ export function createStarterAssembly(): RobotAssemblyDocument {
     id: 'assembly-starter-2wd', schemaVersion: 1, name: 'Obstacle rover',
     description: 'An editable 2WD educational assembly. Dimensions and simulator values are illustrative.',
     rootPartId: chassis.instanceId, driveType: 'differential-2wd', parts, attachmentLinks: [], createdAt: now(), updatedAt: now(),
+  };
+}
+
+/** A proportioned electronics workbench template. Dimensions are authored in meters. */
+export function createWorkbenchAssembly(): RobotAssemblyDocument {
+  const root = part('desk-top', [0.6, 0.7375, 0.325], null, 1);
+  const specs: Array<[string, Vec3]> = [
+    ...[-1, 1].flatMap((x) => [-1, 1].flatMap((z) => [
+      ['desk-leg', [x * 0.535, -0.375, z * 0.26] as Vec3],
+      ['desk-foot', [x * 0.535, -0.7335, z * 0.26] as Vec3],
+    ] as Array<[string, Vec3]>)),
+    ['desk-rail-long', [0, -0.0525, -0.245]], ['desk-rail-long', [0, -0.0525, 0.245]],
+    ['desk-rail-side', [-0.51, -0.0525, 0]], ['desk-rail-side', [0.51, -0.0525, 0]],
+    ['desk-drawer', [0, -0.0625, -0.138]], ['drawer-handle', [0, -0.0625, -0.257]],
+    ['cable-tray', [0, -0.16, 0.2]],
+    ['cable-grommet', [-0.45, 0.0145, 0.22]], ['cable-grommet', [0.45, 0.0145, 0.22]],
+    ['monitor-riser', [0, 0.1225, 0.225]], ['riser-support', [-0.43, 0.0625, 0.225]], ['riser-support', [0.43, 0.0625, 0.225]],
+    ['monitor-stand-base', [0.02, 0.1375, 0.205]], ['monitor-stand-post', [0.02, 0.1925, 0.205]], ['monitor-bezel', [0.02, 0.3625, 0.205]],
+    ['keyboard', [0, 0.0215, -0.185]], ['mousepad', [0.43, 0.014, -0.115]], ['mouse', [0.43, 0.03, -0.115]],
+    ['electronics-mat', [-0.39, 0.014, -0.045]], ['breadboard', [-0.45, 0.0205, -0.055]],
+    ['uno-board', [-0.31, 0.0165, -0.085]], ['esp32-board', [-0.31, 0.0165, -0.015]],
+    ['organizer', [-0.36, 0.0375, 0.205]],
+    ['desk-lamp-base', [0.48, 0.0125, 0.205]], ['desk-lamp-stem', [0.48, 0.1185, 0.205]],
+    ['desk-lamp-arm', [0.415, 0.222, 0.205]], ['desk-lamp-head', [0.35, 0.2425, 0.205]],
+    ['control-panel', [0.48, 0.0185, -0.255]],
+    ['pencil-cup', [-0.53, 0.0575, 0.21]], ['desk-mug', [0.51, 0.055, -0.02]],
+    ['screwdriver', [-0.52, 0.0725, 0.08]], ['jumper-wire', [-0.34, 0.0295, -0.085]],
+    ['usb-cable', [0.1, -0.035, 0.26]], ['small-pcb', [-0.45, 0.014, 0.015]],
+    ['notebook', [0.18, 0.021, 0.01]],
+  ];
+  const parts = [root, ...specs.map(([componentId, positionMeters], index) => part(componentId, positionMeters, root.instanceId, index + 1))];
+  return {
+    id: 'smart-electronics-workbench', schemaVersion: 1, name: 'Modern Smart Electronics Workbench',
+    description: 'A proportioned walnut and matte-black electronics desk with computer, prototyping, storage, lighting and control zones.',
+    rootPartId: root.instanceId, driveType: 'none', parts, attachmentLinks: [], createdAt: now(), updatedAt: now(),
   };
 }
 
